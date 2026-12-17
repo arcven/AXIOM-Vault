@@ -44,3 +44,14 @@ Files are opened by component relative to pinned Windows handles. A new restrict
 Streaming uses age's bounded parser and chunks. The destination appears only after authenticated EOF for recovery or successful encryption finalization, flush and writer close. NTFS handle-relative rename with replacement disabled is the decision point. Collisions fail, even after staging starts. Cleanup marks the app-created object by handle. A close error after publication can still leave a complete file. Two-file key creation is not a transaction. A late public export failure may leave the protected private file. Check both results and use fresh names for another attempt.
 
 Crashes can leave restricted temporary files containing plaintext or key material. Treat these as sensitive. Review only your own leftover files after confirming no operation is active. The app never sweeps folders, erases originals or guarantees durable writes across power loss or secure deletion. See the threat model for residual copies.
+
+## Desktop
+Open bin\AxiomVault.exe beside bin\axiom.exe in a trusted extracted folder. Choose **Practice round** first. It generates a throwaway identity and sample in memory, performs real encryption, then authenticates and compares recovered bytes. “Recovery tested” applies only to this generated sample. It says nothing about your own key or backups.
+
+1. **Create recovery key** on the trusted recovery machine. Pick two unused names, private first. Copy only the public file to the sender. Communicate the full displayed SHA-256 independently.
+2. **Protect a file** on the sender. Choose original, public recipient and a new archive name. Compare all 64 hex digits independently before ticking the box. Encryption success alone does not prove recovery.
+3. **Recover a file** on the recovery machine. Choose archive, private file, then a new output name. Compare with your original through a trusted process. Never assume the sender is genuine just because the file decrypted.
+
+Ctrl+1 through Ctrl+4 switch tasks. Use Tab, Shift+Tab, Space and Enter on standard controls. Escape or Clear drops current selections while idle. Cancel in a dialog leaves the form unchanged. Narrow windows have a scroll bar. To inspect a long selected path use the read-only text field and Home/End. There is no mid-operation cancellation. Let active work finish.
+
+Windows Forms launches only the sibling CLI with a fixed switch, passing a single bounded request over redirected standard input. No browser, navigation, HTTP listener, shell invocation, saved settings, telemetry or runtime service. The native UI sees paths and public fingerprints. The helper handles file contents and key bytes. Both executables and their directory must be trusted. A fresh dialog GUID and the no-recent-documents option reduce history. Windows can still retain paths and may reject clearing its own dialog data.

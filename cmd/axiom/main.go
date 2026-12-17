@@ -42,7 +42,13 @@ func execute(args []string, stdout, stderr io.Writer) (code int) {
 			code = 1
 		}
 	}()
-	result, err := run(args)
+	var result string
+	var err error
+	if len(args) == 1 && args[0] == "--desktop" {
+		result, err = bridge(os.Stdin)
+	} else {
+		result, err = run(args)
+	}
 	if err != nil {
 		if _, e := fmt.Fprintln(stderr, err); e != nil {
 			return 2

@@ -15,3 +15,6 @@ Added an early collision probe while retaining atomic no-replace rename. go test
 
 ## 5 • Recovery evidence before desktop development
 gofmt -w integration and go test -count=1 -v ./... with AXIOM_CLI pointing to the freshly built CLI passed on Windows. No skipped tests. TestRecoveryLab used separate processes and a separately built upstream age v1.4.0 in both directions. Negative tests, real ciphertext randomness, concurrent publication and deliberate valid substitution met expectations. TEST-REPORT.md records scope and limitations. Next, add the native interface.
+
+## 6 • Native desktop
+.\build.ps1 and go test ./cmd/axiom passed. The first .\test-desktop.ps1 caught Windows returning E_FAIL while clearing per-dialog state. Now request no Recent Documents entry, isolate dialogs by GUID and handle this specific cleanup failure. The test harness initially targeted only the Save edit control. Added Open's distinct ID. Rebuilt and reran the full desktop test successfully. Inspected wide, narrow and practice renders. Start-Process -WindowStyle Hidden, window title check and orderly close confirmed the actual standalone app initialized and exited 0. Next, separate research from production.
