@@ -18,3 +18,6 @@ gofmt -w integration and go test -count=1 -v ./... with AXIOM_CLI pointing to th
 
 ## 6 • Native desktop
 .\build.ps1 and go test ./cmd/axiom passed. The first .\test-desktop.ps1 caught Windows returning E_FAIL while clearing per-dialog state. Now request no Recent Documents entry, isolate dialogs by GUID and handle this specific cleanup failure. The test harness initially targeted only the Save edit control. Added Open's distinct ID. Rebuilt and reran the full desktop test successfully. Inspected wide, narrow and practice renders. Start-Process -WindowStyle Hidden, window title check and orderly close confirmed the actual standalone app initialized and exited 0. Next, separate research from production.
+
+## 7 • Research separated
+Reviewed OpenSSH signature documentation and NIST references. Wrote DESIGN-2047.md after base and desktop tests passed. go run ./research and go test -count=1 -v ./research exercised all 16 policy combinations, exactly four allowed, plus the fixed fictional lesson rule. No cryptographic thresholds, signing, ZK proof or migration claim. Next, final static, race, dependency and packaging review.
