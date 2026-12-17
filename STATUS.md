@@ -12,3 +12,6 @@ go mod tidy, gofmt -w cmd internal and go build -trimpath -o bin\axiom.exe ./cmd
 
 ## 4 • Failure-safe publication
 Added an early collision probe while retaining atomic no-replace rename. go test -count=1 -v ./internal/... initially caught an unused test import and an accepted CON.txt. Added explicit reserved-name validation and kept the regression. Rerun passed, including late collision, pinned directory, protected staging, closed writer, error injection and failure cleanup. Rebuilt and repeated the PowerShell walkthrough. New-Item -ItemType Junction plus CLI fingerprint and seal both refused the reparse path. Synthetic data only. Next, complete process, interoperability and observer evidence before the UI.
+
+## 5 • Recovery evidence before desktop development
+gofmt -w integration and go test -count=1 -v ./... with AXIOM_CLI pointing to the freshly built CLI passed on Windows. No skipped tests. TestRecoveryLab used separate processes and a separately built upstream age v1.4.0 in both directions. Negative tests, real ciphertext randomness, concurrent publication and deliberate valid substitution met expectations. TEST-REPORT.md records scope and limitations. Next, add the native interface.
