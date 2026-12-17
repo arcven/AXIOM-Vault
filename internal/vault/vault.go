@@ -41,10 +41,12 @@ func Init(identity, public string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	defer private.Abort() // A no-op after a checked commit or abort. Also covers a panic.
 	pub, err := safeio.Stage(public)
 	if err != nil {
 		return "", errors.Join(err, private.Abort())
 	}
+	defer pub.Abort()
 	if _, err = io.WriteString(private, id.String()+"\n"); err == nil {
 		_, err = io.WriteString(pub, rec.String()+"\n")
 	}
@@ -151,15 +153,30 @@ func Open(archive, identity, output string) error {
 		return ErrKey
 	}
 	return transform(archive, output, func(dst io.Writer, src io.Reader) error {
-		dec, err := age.Decrypt(src, id)
-		if err != nil {
-			return ErrRecovery
-		}
-		if _, err = io.Copy(dst, dec); err != nil {
-			return ErrRecovery
-		}
-		return nil
+		return decrypt(dst, src, id)
 	})
+}
+
+func decrypt(dst io.Writer, src io.Reader, id *age.HybridIdentity) error {
+	dec, err := age.Decrypt(src, id)
+	if err != nil {
+		return ErrRecovery
+	}
+	if _, err = io.Copy(dst, dec); err != nil {
+		return ErrRecovery
+	}
+	return nil
+}
+
+// Unexpected library failures must follow the same close and abort path.
+// Suppress panic text because it could include input data.
+func runStream(run func(io.Writer, io.Reader) error, dst io.Writer, src io.Reader) (err error) {
+	defer func() {
+		if recover() != nil {
+			err = errors.New("stream processing stopped unexpectedly")
+		}
+	}()
+	return run(dst, src)
 }
 
 func transform(input, output string, run func(io.Writer, io.Reader) error) error {
@@ -174,7 +191,7 @@ func transform(input, output string, run func(io.Writer, io.Reader) error) error
 	if err != nil {
 		return errors.Join(err, src.Close())
 	}
-	err = errors.Join(run(tmp, src), src.Close())
+	err = errors.Join(runStream(run, tmp, src), src.Close())
 	if err != nil {
 		return errors.Join(err, tmp.Abort())
 	}
