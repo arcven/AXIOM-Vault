@@ -15,6 +15,7 @@ import (
 	w "golang.org/x/sys/windows"
 )
 
+var absent = errors.New("name unused")
 var volumeName = regexp.MustCompile(`^\\Device\\HarddiskVolume[0-9]+$`)
 
 func closeHandle(h w.Handle) error {
@@ -35,6 +36,9 @@ func ntOpen(parent w.Handle, name string, rights, share, disposition, options ui
 	var h w.Handle
 	var ios w.IO_STATUS_BLOCK
 	err = w.NtCreateFile(&h, rights|w.SYNCHRONIZE|w.FILE_READ_ATTRIBUTES, &oa, &ios, nil, w.FILE_ATTRIBUTE_NORMAL, share, disposition, options|w.FILE_OPEN_REPARSE_POINT|w.FILE_SYNCHRONOUS_IO_NONALERT, 0, 0)
+	if errors.Is(err, w.STATUS_OBJECT_NAME_NOT_FOUND) {
+		return 0, absent
+	}
 	if err != nil {
 		return 0, ErrAccess
 	}
@@ -110,7 +114,12 @@ func (d *directory) close() error {
 	return err
 }
 
+var reserved = regexp.MustCompile("(?i)^(CON|PRN|AUX|NUL|CLOCK[$]|CONIN[$]|CONOUT[$]|COM[0-9¹²³]|LPT[0-9¹²³]) *([.]|$)")
+
 func validComponent(name string) bool {
+	if reserved.MatchString(name) {
+		return false
+	}
 	return name != "" && filepath.IsLocal(name) && name != "." && name != ".." && !strings.HasSuffix(name, ".") && !strings.HasSuffix(name, " ") &&
 		!strings.ContainsAny(name, `<>:"/\\|?*`) && strings.IndexFunc(name, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) }) < 0 && len(utf16.Encode([]rune(name))) <= 255
 }
@@ -190,7 +199,7 @@ func Open(path string, private bool) (*Input, error) {
 	h, err := ntOpen(d.last(), d.leaf, w.GENERIC_READ, w.FILE_SHARE_READ, w.FILE_OPEN, w.FILE_NON_DIRECTORY_FILE, nil)
 	closed := d.close()
 	if err != nil {
-		return nil, errors.Join(err, closed)
+		return nil, errors.Join(ErrAccess, closed)
 	}
 	if closed != nil || !normal(h, false) || !ownerOK(h, private) {
 		return nil, errors.Join(ErrAccess, closed, closeHandle(h))
@@ -208,6 +217,14 @@ func Stage(output string) (*Pending, error) {
 	d, err := parent(output)
 	if err != nil {
 		return nil, err
+	}
+	// Early rejection avoids unnecessary work. The atomic rename still decides.
+	existing, probe := ntOpen(d.last(), d.leaf, 0, w.FILE_SHARE_READ|w.FILE_SHARE_WRITE|w.FILE_SHARE_DELETE, w.FILE_OPEN, 0, nil)
+	if probe == nil {
+		return nil, errors.Join(ErrPublish, closeHandle(existing), d.close())
+	}
+	if !errors.Is(probe, absent) {
+		return nil, errors.Join(ErrPublish, d.close())
 	}
 	sd, err := privateSD()
 	if err != nil {
