@@ -3,6 +3,10 @@
 
 ## Start here
 
+[Download the Windows x64 app](https://github.com/arcven/AXIOM-Vault/releases/download/v0.1.0-alpha.1/AXIOM-Vault-Windows-x64.zip) · [Release notes and checksum](https://github.com/arcven/AXIOM-Vault/releases/tag/v0.1.0-alpha.1)
+
+The release ZIP includes both executables, source code and tests. GitHub’s automatic source archives require a [local build](#build-and-verify).
+
 Extract the complete ZIP to a trusted local folder. Open **bin\AxiomVault.exe** alongside **bin\axiom.exe**, then choose **Practice round**. Both programs are unsigned. No installation is required on the tested Windows configuration. Read the [desktop steps](#desktop), [threat model](THREAT_MODEL.md) and [test report](TEST-REPORT.md).
 
 ## Five minutes with PowerShell
